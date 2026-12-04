@@ -7,7 +7,7 @@ export function Logo() {
       <span className="logo__mark">
         <Tag size={18} strokeWidth={2.2} aria-hidden />
       </span>
-      성신 파인드
+      SUNGSHIN FIND
     </Link>
   );
 }
