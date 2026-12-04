@@ -50,8 +50,12 @@ pipeline {
     stage("Build image") {
       steps {
         script {
-          backend  = docker.build("${DOCKERHUB_ID}/sungshin-find-backend:${env.BUILD_ID}",  "./backend")
-          frontend = docker.build("${DOCKERHUB_ID}/sungshin-find-frontend:${env.BUILD_ID}", "./frontend")
+          // GKE 노드가 amd64 라서 이미지도 linux/amd64 로 빌드
+          //  -> Apple Silicon(M1~M4) 맥의 개인 Jenkins 에서 그냥 빌드하면 arm64 이미지가 만들어지고
+          //     GKE 에서 파드가 exec format error 로 CrashLoopBackOff (docs/ci-cd-guide.md 10번 표 11번)
+          //  -> 중앙 Jenkins(GCP VM, amd64)는 원래 amd64 라 결과가 같음
+          backend  = docker.build("${DOCKERHUB_ID}/sungshin-find-backend:${env.BUILD_ID}",  "--platform linux/amd64 ./backend")
+          frontend = docker.build("${DOCKERHUB_ID}/sungshin-find-frontend:${env.BUILD_ID}", "--platform linux/amd64 ./frontend")
         }
       }
     }
@@ -110,12 +114,20 @@ pipeline {
         // 강의자료와 다른 점: namespace 추가 (위 environment 의 NAMESPACE 값)
         //  -> 우리 서비스와 Ingress 가 dev 네임스페이스에 있음 (k8s/ingress/ingress.yml 주석)
         //  -> 빼면 default 네임스페이스에 배포돼서 Ingress 와 연결이 안 됨
-        step([$class: 'KubernetesEngineBuilder', projectId: env.PROJECT_ID, clusterName: env.CLUSTER_NAME,
-              location: env.LOCATION, namespace: env.NAMESPACE, manifestPattern: 'k8s/backend/deployment.yml',
-              credentialsId: env.CREDENTIALS_ID, verifyDeployments: true])
-        step([$class: 'KubernetesEngineBuilder', projectId: env.PROJECT_ID, clusterName: env.CLUSTER_NAME,
-              location: env.LOCATION, namespace: env.NAMESPACE, manifestPattern: 'k8s/frontend/deployment.yml',
-              credentialsId: env.CREDENTIALS_ID, verifyDeployments: true])
+        //
+        // catchError: backend 배포 검증이 실패해도 frontend 배포는 계속 진행 (빌드 결과는 그대로 FAILURE)
+        //  -> 없으면 backend 검증 실패 시 그 자리에서 멈춰서 frontend 가 계속 옛날 버전으로 남음
+        //     (docs/ci-cd-guide.md 10번 표 12번)
+        catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+          step([$class: 'KubernetesEngineBuilder', projectId: env.PROJECT_ID, clusterName: env.CLUSTER_NAME,
+                location: env.LOCATION, namespace: env.NAMESPACE, manifestPattern: 'k8s/backend/deployment.yml',
+                credentialsId: env.CREDENTIALS_ID, verifyDeployments: true])
+        }
+        catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+          step([$class: 'KubernetesEngineBuilder', projectId: env.PROJECT_ID, clusterName: env.CLUSTER_NAME,
+                location: env.LOCATION, namespace: env.NAMESPACE, manifestPattern: 'k8s/frontend/deployment.yml',
+                credentialsId: env.CREDENTIALS_ID, verifyDeployments: true])
+        }
       }
     }
   }
