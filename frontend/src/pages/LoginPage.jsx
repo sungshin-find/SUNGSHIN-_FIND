@@ -37,7 +37,7 @@ export function LoginPage() {
     <>
       <h1 className="auth-card__head">로그인</h1>
       <div className="auth-card__body">
-        <h2 className="auth__title">성신 파인드에 오신 걸 환영해요 (CI/CD 테스트 배포)</h2>
+        <h2 className="auth__title">성신 파인드에 오신 걸 환영해요 (CI/CD 테스트 배포 2차)</h2>
         {justSignedUp && <p className="notice notice--ok">가입이 끝났어요. 방금 만든 계정으로 로그인해 주세요.</p>}
         {error && (
           <p className="notice notice--error" role="alert">
