@@ -119,3 +119,4 @@ kubectl get ns
 kubectl rollout history deployment/backend -n dev   # 배포 이력 확인
 kubectl rollout undo deployment/backend -n dev      # 이전 버전으로 되돌리기
 ```
+<!-- 조교 테스트: 리뷰 승인 없이 머지 차단 확인용 -->
