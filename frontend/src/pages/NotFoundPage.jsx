@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+const unusedVarForLintTest = 1;
 
 export function NotFoundPage() {
   return (
