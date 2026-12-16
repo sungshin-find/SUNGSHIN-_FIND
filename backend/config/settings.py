@@ -37,6 +37,7 @@ ALLOWED_HOSTS = ['*']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
+    'not_existing_app_for_test',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
