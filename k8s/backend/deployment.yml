@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: slwnt31/sungshin-find-backend:34
+          image: slwnt31/sungshin-find-backend:36
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
